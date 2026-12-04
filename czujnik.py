@@ -31,9 +31,9 @@ print(b.pomiary)     # atrybut klasy jest wspólny dla wszystkich obiektów
 print("ZADANIE 1")
 
 class Konto:
-    def __init__(self, wlasciciel):
+    def __init__(self, wlasciciel, saldo=0):
         self.wlasciciel = wlasciciel
-        self.saldo = 0
+        self.saldo = saldo
 
     def wplac(self, kwota):
         self.saldo += kwota
