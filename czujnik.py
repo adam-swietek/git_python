@@ -1,3 +1,5 @@
+print("###### WYKLAD 6 ######")
+
 class Czujnik:
     def __init__(self, nazwa):
         self.nazwa = nazwa
@@ -85,6 +87,9 @@ class Czujnik:
     def poza_zakresem(self, lo, hi):
         return [p for p in self.pomiary if not (lo <= p <= hi)]
 
+    def opis(self):
+        return f"{self.nazwa}: {self.srednia()} C"
+
 a = Czujnik("A")
 a.dodaj_pomiar(25.0)
 a.dodaj_pomiar(30.0)
@@ -95,3 +100,118 @@ b.dodaj_pomiar(35.0)
 czujniki = [a, b]
 
 print(f'Najcieplejszy czujnik: {max(czujniki, key=lambda x: x.maksimum()).nazwa}: {max(czujniki, key=lambda x: x.maksimum()).pomiary}')
+
+print("###### WYKLAD 7 ######")
+
+class CzujnikTemperatury(Czujnik):
+    pass
+
+class CzujnikWilgotnosci(Czujnik):
+    def dodaj_pomiar(self, wartosc):
+        if 0 <= wartosc <= 100:
+            self.pomiary.append(wartosc)
+
+'''
+t = CzujnikTemperatury("T1")
+t.dodaj_pomiar(21.5)
+print(t.opis())
+print(isinstance(t, Czujnik))
+'''
+
+w = CzujnikWilgotnosci("W1", "%")
+w.dodaj_pomiar(45)
+w.dodaj_pomiar(130)
+print(w.pomiary)
+print(w.opis())
+
+print("#### ZADANIE 1 #####")
+
+class KontoOszczednosciowe(Konto):
+    def __init__(self, wlasciciel, saldo=0, stopa=0.05):
+        super().__init__(wlasciciel, saldo)
+        self.stopa = stopa
+
+    def nalicz_odsetki(self):
+        self.saldo += self.saldo * self.stopa
+
+k = KontoOszczednosciowe("Ola", 1000)
+k.nalicz_odsetki()
+print(k.saldo)
+
+print("########################")
+
+czujniki = [Czujnik("A"), CzujnikTemperatury("T1"), CzujnikWilgotnosci("W1")]
+for c in czujniki:
+    c.dodaj_pomiar(26)
+
+class Kamera:
+    def opis(self):
+        return f"K1: obraz OK"
+
+for c in czujniki + [Kamera()]:
+    print(c.opis())
+
+print("###### ZADANIE 2 ######")
+
+class Czujnik:
+    def __init__(self, nazwa, jednostka="C"):
+        self.nazwa = nazwa
+        self.jednostka = jednostka
+        self.pomiary = []
+
+    def dodaj_pomiar(self, pomiar):
+        self.pomiary.append(pomiar)
+
+    def srednia(self):
+        if not self.pomiary:
+            return None
+        return sum(self.pomiary) / len(self.pomiary)
+
+    def minimum(self):
+        if not self.pomiary:
+            return None
+        return min(self.pomiary)
+
+    def maksimum(self):
+        if not self.pomiary:
+            return None
+        return max(self.pomiary)
+
+    def poza_zakresem(self, lo, hi):
+        return [p for p in self.pomiary if not (lo <= p <= hi)]
+
+    def opis(self):
+        return f"{self.nazwa}: {self.srednia()} C"
+
+class CzujnikTemperatury(Czujnik):
+    def __init__(self, nazwa, prog, jednostka="C"):
+        super().__init__(nazwa, jednostka)
+        self.prog = prog
+
+    def alarm(self):
+        return [p for p in self.pomiary if p > self.prog]
+
+    def opis(self):
+        return super().opis() + f" (prog: {self.prog})"
+
+class CzujnikWilgotnosci(Czujnik):
+    def __init__(self, nazwa, jednostka="%"):
+        super().__init__(nazwa, jednostka)
+
+    def dodaj_pomiar(self, wartosc):
+        if 0 <= wartosc <= 100:
+            super().dodaj_pomiar(wartosc)
+
+class Stacja:
+    def __init__(self, nazwa):
+        self.czujniki = []
+        self.nazwa = nazwa
+
+    def dodaj_czujnik(self, czujnik):
+        self.czujniki.append(czujnik)
+
+    def raport(self):
+        return [c.opis() for c in self.czujniki]
+
+    def alarmy(self):
+        return {c.nazwa: c.alarm() for c in self.czujniki if isinstance(c, CzujnikTemperatury)}
