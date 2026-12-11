@@ -215,3 +215,35 @@ class Stacja:
 
     def alarmy(self):
         return {c.nazwa: c.alarm() for c in self.czujniki if isinstance(c, CzujnikTemperatury)}
+
+print("###### PRZYKLADOWE WYKONANIA ZADANIA 2 ######")
+
+# Czujnik temperatury z progiem alarmowym
+t1 = CzujnikTemperatury("T1", prog=28)
+t1.dodaj_pomiar(25.0)
+t1.dodaj_pomiar(30.0)
+t1.dodaj_pomiar(29.5)
+
+print(t1.opis())                    # opis z progiem (nadpisany w podklasie)
+print("alarmy T1:", t1.alarm())     # pomiary powyżej progu 28
+print("poza zakresem 26-29:", t1.poza_zakresem(26, 29))
+
+# Czujnik wilgotnosci - odrzuca pomiary poza 0-100
+w1 = CzujnikWilgotnosci("W1")
+w1.dodaj_pomiar(45)
+w1.dodaj_pomiar(130)                # odrzucony
+w1.dodaj_pomiar(60)
+print("pomiary W1:", w1.pomiary)    # tylko [45, 60]
+print(w1.opis())
+
+# Stacja zbiera czujniki i generuje raporty
+stacja = Stacja("Stacja A")
+stacja.dodaj_czujnik(t1)
+stacja.dodaj_czujnik(w1)
+
+print("raport:", stacja.raport())
+print("alarmy stacji:", stacja.alarmy())
+
+# Czujnik bez pomiarow
+pusty = Czujnik("P")
+print("srednia pustego:", pusty.srednia())   # None
