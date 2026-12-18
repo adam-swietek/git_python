@@ -1,3 +1,5 @@
+from dataclasses import dataclass, field
+
 print("###### WYKLAD 6 ######")
 
 class Czujnik:
@@ -36,6 +38,17 @@ class Konto:
     def __init__(self, wlasciciel, saldo=0):
         self.wlasciciel = wlasciciel
         self.saldo = saldo
+
+    def __repr__(self):
+        return f"Konto({self.wlasciciel!r}, {self.saldo!r})"
+
+    def __str__(self):
+        return f"Konto {self.wlasciciel}: saldo = {self.saldo} zł"
+
+    def __eq__(self, other):
+        if not isinstance(other, Konto):
+            return NotImplemented
+        return self.wlasciciel == other.wlasciciel and self.saldo == other.saldo
 
     def wplac(self, kwota):
         self.saldo += kwota
@@ -153,11 +166,11 @@ for c in czujniki + [Kamera()]:
 
 print("###### ZADANIE 2 ######")
 
+@dataclass
 class Czujnik:
-    def __init__(self, nazwa, jednostka="C"):
-        self.nazwa = nazwa
-        self.jednostka = jednostka
-        self.pomiary = []
+    nazwa: str
+    jednostka: str = "C"
+    pomiary: list = field(default_factory=list)
 
     def dodaj_pomiar(self, pomiar):
         self.pomiary.append(pomiar)
@@ -182,6 +195,9 @@ class Czujnik:
 
     def opis(self):
         return f"{self.nazwa}: {self.srednia()} C"
+
+    def __str__(self):
+        return self.opis()
 
 class CzujnikTemperatury(Czujnik):
     def __init__(self, nazwa, prog, jednostka="C"):
@@ -247,3 +263,19 @@ print("alarmy stacji:", stacja.alarmy())
 # Czujnik bez pomiarow
 pusty = Czujnik("P")
 print("srednia pustego:", pusty.srednia())   # None
+
+print("###### WYKLAD 8 ######")
+
+@dataclass(order=True, frozen=True)
+class Pomiar:
+    wartosc: float
+    czujnik: str
+
+a = Czujnik("A")
+a.dodaj_pomiar(25.0)
+a.dodaj_pomiar(23.0)
+
+print(print(a))
+
+dane = [Pomiar(25.0, "A"), Pomiar(23.0, "A"), Pomiar(30.0, "B"), Pomiar(28.0, "B")]
+print(sorted(dane))
